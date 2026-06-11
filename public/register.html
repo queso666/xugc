@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>xUGC — Register</title>
+<link rel="stylesheet" href="auth.css"/>
+<style>
+.card { max-width:460px; }
+.hint { font-family:'JetBrains Mono',monospace; font-size:.58rem; color:var(--text3); margin-top:-10px; margin-bottom:14px; line-height:1.5; }
+textarea.field-input { resize:vertical; min-height:80px; font-size:.78rem; line-height:1.5; }
+
+/* ── payment panel (shown after register) ── */
+#paySection { display:none; }
+#verifiedScreen { display:none; text-align:center; padding:10px 0 6px; }
+.verified-ring { width:90px; height:90px; border-radius:50%; border:3px solid var(--teal); background:rgba(29,233,182,.07); display:flex; align-items:center; justify-content:center; margin:0 auto 16px; position:relative; animation:verifyPop .5s cubic-bezier(.34,1.56,.64,1) both; }
+.verified-ring svg { width:40px; height:40px; }
+.verified-ring::after { content:''; position:absolute; inset:-6px; border-radius:50%; border:1px solid rgba(29,233,182,.25); animation:verifyPulse 2s ease-in-out infinite; }
+@keyframes verifyPop { from{transform:scale(0);opacity:0;} to{transform:scale(1);opacity:1;} }
+@keyframes verifyPulse { 0%,100%{transform:scale(1);opacity:.4;} 50%{transform:scale(1.12);opacity:.1;} }
+.verified-title { font-family:'Orbitron',monospace; font-size:1rem; font-weight:900; letter-spacing:.1em; background:linear-gradient(90deg,var(--teal),var(--cyan)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:6px; }
+.verified-sub { font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--text2); line-height:1.6; letter-spacing:.04em; }
+.verified-ref { display:inline-block; margin-top:12px; padding:7px 14px; border:1px solid rgba(29,233,182,.25); border-radius:7px; background:rgba(29,233,182,.05); font-family:'JetBrains Mono',monospace; font-size:.7rem; color:var(--teal); }
+.verified-ref span { color:var(--text3); font-size:.56rem; display:block; margin-bottom:2px; }
+.pay-divider { display:flex; align-items:center; gap:10px; margin:20px 0 18px; font-family:'JetBrains Mono',monospace; font-size:.6rem; color:var(--cyan); letter-spacing:.16em; text-transform:uppercase; }
+.pay-divider::before, .pay-divider::after { content:''; flex:1; height:1px; background:rgba(0,229,255,.2); }
+
+.qr-wrap { display:flex; flex-direction:column; align-items:center; margin-bottom:16px; }
+.qr-wrap img { width:170px; height:170px; border-radius:12px; border:1px solid var(--border2); padding:8px; background:#fff; }
+.qr-fallback { width:170px; height:170px; border-radius:12px; border:2px dashed var(--border2); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:11px; color:var(--text3); text-align:center; padding:14px; }
+.qr-cap { font-family:'JetBrains Mono',monospace; font-size:.54rem; color:var(--text3); letter-spacing:.1em; margin-top:8px; text-align:center; }
+
+.pay-info { border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:16px; }
+.pay-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 14px; border-bottom:1px solid var(--border); }
+.pay-row:last-child { border-bottom:none; }
+.pay-key { font-family:'JetBrains Mono',monospace; font-size:.54rem; letter-spacing:.15em; color:var(--text3); text-transform:uppercase; margin-bottom:3px; }
+.pay-val { font-family:'JetBrains Mono',monospace; font-size:.82rem; color:var(--cyan); }
+.btn-copy { border:1px solid var(--border2); background:rgba(0,229,255,.05); color:var(--text2); font-family:'JetBrains Mono',monospace; font-size:.58rem; padding:5px 10px; border-radius:6px; cursor:pointer; transition:.15s; white-space:nowrap; }
+.btn-copy:hover { border-color:var(--cyan); color:var(--cyan); }
+.btn-copy.done { border-color:var(--teal); color:var(--teal); }
+
+.pay-steps { list-style:none; padding:0; margin:0 0 18px; counter-reset:ps; }
+.pay-steps li { counter-increment:ps; position:relative; padding:5px 0 5px 30px; font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--text2); line-height:1.5; }
+.pay-steps li::before { content:counter(ps); position:absolute; left:0; top:5px; width:20px; height:20px; border-radius:50%; background:rgba(0,229,255,.1); border:1px solid rgba(0,229,255,.25); color:var(--cyan); font-size:.58rem; font-weight:700; display:flex; align-items:center; justify-content:center; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="card">
+  <div class="brand-icon">✦</div>
+  <div class="brand-name">xUGC</div>
+  <div class="brand-sub">// AI Content Studio · Registration</div>
+
+  <!-- ══ STEP 1: REGISTER ══ -->
+  <div id="regSection">
+    <label class="field-label" for="username">⬡ Username</label>
+    <input class="field-input" type="text" id="username" placeholder="Choose a username" autocomplete="username" spellcheck="false"/>
+
+    <label class="field-label" for="email">⬡ Email</label>
+    <input class="field-input" type="email" id="email" placeholder="your@email.com" autocomplete="email"/>
+
+    <label class="field-label" for="password">⬡ Password</label>
+    <input class="field-input" type="password" id="password" placeholder="Min. 8 characters" autocomplete="new-password"/>
+    <div class="hint">Use a mix of letters, numbers, and symbols for a strong password.</div>
+
+    <label class="field-label" for="password2">⬡ Confirm Password</label>
+    <input class="field-input" type="password" id="password2" placeholder="Repeat password" autocomplete="new-password"/>
+
+    <label class="field-label" for="message">⬡ Message to Admin <span style="color:var(--text3);font-size:.55rem;">(optional)</span></label>
+    <textarea class="field-input" id="message" placeholder="Why do you want access? (optional)"></textarea>
+
+    <button class="btn-primary" id="regBtn" onclick="register()">✦ &nbsp;Submit Request</button>
+    <div class="msg" id="msg"></div>
+
+    <div class="divider">already have an account?</div>
+    <button class="btn-secondary" onclick="location.href='login.html'">⬡ &nbsp;Back to Login</button>
+
+    <div class="footer-note">Your request will be reviewed by an admin · <a href="#">Ezbon Affiliates</a></div>
+  </div>
+
+  <!-- ══ STEP 2: PAYMENT (shown after successful registration) ══ -->
+  <div id="paySection">
+    <div class="msg success" style="display:block;" id="regSuccess"></div>
+
+    <div class="pay-divider">Complete Payment to Activate</div>
+
+    <div class="qr-wrap">
+      <img src="gcash-qr.png" alt="GCash / InstaPay QR"
+           onerror="this.style.display='none';document.getElementById('qr-fb').style.display='flex';">
+      <div id="qr-fb" class="qr-fallback" style="display:none;">📷<br>gcash-qr.png</div>
+      <div class="qr-cap">Scan with GCash or InstaPay</div>
+    </div>
+
+    <div class="pay-info">
+      <div class="pay-row">
+        <div>
+          <div class="pay-key">Account Name</div>
+          <div class="pay-val">E**** J**** Q****</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('E**** J**** Q****',this)">Copy</button>
+      </div>
+      <div class="pay-row">
+        <div>
+          <div class="pay-key">GCash Number</div>
+          <div class="pay-val">09690911663</div>
+        </div>
+        <button class="btn-copy" onclick="copyText('09690911663',this)">Copy</button>
+      </div>
+    </div>
+
+    <div id="payForm">
+      <ol class="pay-steps">
+        <li>Open GCash and scan the QR or send to the number above.</li>
+        <li>Enter the exact amount and complete the transfer.</li>
+        <li>Copy your <b>reference number</b> from the GCash receipt.</li>
+        <li>Submit your reference number below so we can verify and activate your account.</li>
+      </ol>
+
+      <label class="field-label" for="p-ref">⬡ GCash Reference Number</label>
+      <input class="field-input" type="text" id="p-ref" placeholder="e.g. 1234567890123" inputmode="numeric"/>
+
+      <label class="field-label" for="p-amount">⬡ Amount Paid (₱)</label>
+      <input class="field-input" type="number" id="p-amount" placeholder="0.00" step="0.01" min="0.01"/>
+
+      <button class="btn-primary" id="payBtn" onclick="submitPayment()">✦ &nbsp;Submit Payment Confirmation</button>
+      <div class="msg" id="payMsg"></div>
+
+      <div class="footer-note" style="margin-top:16px;">Your account will be activated after payment is verified by an admin.</div>
+    </div>
+
+    <!-- verified screen — shown on payment success -->
+    <div id="verifiedScreen">
+      <div class="verified-ring">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1de9b6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="verified-title">Payment Submitted</div>
+      <div class="verified-sub">Your payment details have been sent to the admin.<br>Your account will be activated once payment is verified.</div>
+      <div class="verified-ref"><span>Reference No.</span><span id="v-ref">—</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WEB3FORMS_KEY = "9880382a-666f-424a-a84e-fda47a765bdf";
+
+let registeredUsername = '';
+let registeredEmail    = '';
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Copied!'; btn.classList.add('done');
+    setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1500);
+  });
+}
+
+async function register() {
+  const username  = document.getElementById('username').value.trim();
+  const email     = document.getElementById('email').value.trim();
+  const password  = document.getElementById('password').value;
+  const password2 = document.getElementById('password2').value;
+  const message   = document.getElementById('message').value.trim();
+  const btn       = document.getElementById('regBtn');
+  const msg       = document.getElementById('msg');
+
+  msg.style.display = 'none';
+
+  if (!username || !email || !password) return showMsg('All fields except message are required.', 'error');
+  if (username.length < 3) return showMsg('Username must be at least 3 characters.', 'error');
+  if (password.length < 8) return showMsg('Password must be at least 8 characters.', 'error');
+  if (password !== password2) return showMsg('Passwords do not match.', 'error');
+
+  btn.disabled = true; btn.textContent = 'Submitting…';
+
+  try {
+    const res  = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password, message })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      registeredUsername = username;
+      registeredEmail    = email;
+      document.getElementById('regSection').style.display = 'none';
+      document.getElementById('regSuccess').textContent =
+        '✓ Account request submitted for ' + username + '. Now complete payment below to activate your account.';
+      document.getElementById('paySection').style.display = 'block';
+    } else {
+      showMsg(data.error || 'Registration failed.', 'error');
+      btn.disabled = false; btn.textContent = '✦  Submit Request';
+    }
+  } catch {
+    showMsg('Cannot reach server. Is it running?', 'error');
+    btn.disabled = false; btn.textContent = '✦  Submit Request';
+  }
+}
+
+async function submitPayment() {
+  const ref    = document.getElementById('p-ref').value.trim();
+  const amount = document.getElementById('p-amount').value.trim();
+  const btn    = document.getElementById('payBtn');
+  const msg    = document.getElementById('payMsg');
+
+  msg.style.display = 'none';
+
+  if (!ref) {
+    msg.textContent = '⚠ Please enter your GCash reference number.';
+    msg.className = 'msg error'; msg.style.display = 'block';
+    document.getElementById('p-ref').classList.add('err'); return;
+  }
+  if (!amount || parseFloat(amount) <= 0) {
+    msg.textContent = '⚠ Please enter the amount you paid.';
+    msg.className = 'msg error'; msg.style.display = 'block';
+    document.getElementById('p-amount').classList.add('err'); return;
+  }
+
+  btn.disabled = true; btn.textContent = 'Sending…';
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: 'GCash Payment — ' + registeredUsername,
+        username: registeredUsername,
+        email: registeredEmail,
+        reference_number: ref,
+        amount_paid: '₱' + amount,
+      })
+    });
+    const out = await res.json();
+    if (out.success) {
+      document.getElementById('v-ref').textContent = ref;
+      document.getElementById('payForm').style.display = 'none';
+      document.getElementById('verifiedScreen').style.display = 'block';
+    } else {
+      msg.textContent = '⚠ Could not send payment details. Please message us directly with your reference number.';
+      msg.className = 'msg error'; msg.style.display = 'block';
+      btn.disabled = false; btn.textContent = '✦  Submit Payment Confirmation';
+    }
+  } catch {
+    msg.textContent = '⚠ Network error. Please check your connection and try again.';
+    msg.className = 'msg error'; msg.style.display = 'block';
+    btn.disabled = false; btn.textContent = '✦  Submit Payment Confirmation';
+  }
+}
+
+function showMsg(text, type) {
+  const msg = document.getElementById('msg');
+  msg.textContent = (type === 'error' ? '⚠ ' : '') + text;
+  msg.className = 'msg ' + type; msg.style.display = 'block';
+}
+</script>
+</body>
+</html>

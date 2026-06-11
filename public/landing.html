@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>xUGC AI Studio — Create Viral UGC Ads with AI</title>
+<meta name="description" content="Generate scroll-stopping UGC product ads with AI. Product images, video scripts, Filipino voice-overs, TikTok strategies — powered by Google Gemini."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07070f;--surface:#0d0d1c;--card:#111126;--border:rgba(255,255,255,0.07);
+  --purple:#7c4dff;--purple2:#b388ff;--cyan:#00d4ff;--green:#00e676;--orange:#ff6d00;--pink:#ff4081;
+  --text:#ffffff;--text2:rgba(255,255,255,0.72);--text3:rgba(255,255,255,0.4);
+  --r:8px;--r2:12px;--r3:16px;--r4:24px;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;font-size:16px;line-height:1.6;overflow-x:hidden;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;} ::-webkit-scrollbar-track{background:var(--bg);} ::-webkit-scrollbar-thumb{background:#333;border-radius:3px;}
+
+/* ── BACKGROUND ORBS ── */
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(124,77,255,0.18),transparent 70%);top:-200px;left:-150px;}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,0.12),transparent 70%);top:30%;right:-200px;}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(255,64,129,0.1),transparent 70%);bottom:10%;left:30%;}
+
+/* ── GRID OVERLAY ── */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:50px 50px;pointer-events:none;z-index:0;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:70px;display:flex;align-items:center;justify-content:space-between;background:rgba(7,7,15,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:1.1rem;font-weight:800;letter-spacing:0.04em;text-decoration:none;color:var(--text);}
+.nav-logo span{color:var(--cyan);}
+.nav-links{display:flex;align-items:center;gap:32px;list-style:none;}
+.nav-links a{color:var(--text2);text-decoration:none;font-size:0.9rem;font-weight:600;letter-spacing:0.03em;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-actions{display:flex;align-items:center;gap:12px;}
+.btn-outline{padding:8px 20px;border:1px solid var(--border);border-radius:var(--r);background:transparent;color:var(--text2);font-family:'Rajdhani',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;text-decoration:none;transition:all .2s;letter-spacing:0.04em;}
+.btn-outline:hover{border-color:rgba(255,255,255,.25);color:var(--text);}
+.btn-primary-sm{padding:9px 22px;border:none;border-radius:var(--r);background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;font-family:'Rajdhani',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;letter-spacing:0.04em;}
+.btn-primary-sm:hover{opacity:.88;transform:translateY(-1px);}
+.nav-hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.nav-hamburger span{width:22px;height:2px;background:var(--text2);border-radius:2px;transition:all .2s;}
+
+/* ── SECTION WRAPPER ── */
+section{position:relative;z-index:1;}
+.container{max-width:1140px;margin:0 auto;padding:0 24px;}
+
+/* ── HERO ── */
+#hero{padding:160px 0 100px;overflow:hidden;}
+.hero-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(124,77,255,0.12);border:1px solid rgba(124,77,255,0.3);border-radius:100px;font-size:0.75rem;font-weight:700;letter-spacing:0.1em;color:var(--purple2);margin-bottom:20px;}
+.hero-eyebrow::before{content:'';width:6px;height:6px;background:var(--purple2);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.4);}}
+.hero-title{font-family:'Orbitron',sans-serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:900;line-height:1.1;letter-spacing:-0.01em;margin-bottom:22px;}
+.hero-title .grad{background:linear-gradient(135deg,var(--purple2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:1.05rem;color:var(--text2);line-height:1.7;margin-bottom:36px;max-width:480px;}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:48px;}
+.btn-hero{padding:14px 32px;border-radius:var(--r2);font-family:'Rajdhani',sans-serif;font-size:1rem;font-weight:700;letter-spacing:0.05em;cursor:pointer;text-decoration:none;transition:all .22s;display:inline-flex;align-items:center;gap:8px;}
+.btn-hero-primary{background:linear-gradient(135deg,var(--purple),#9c6eff);border:none;color:#fff;box-shadow:0 8px 32px rgba(124,77,255,0.35);}
+.btn-hero-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(124,77,255,0.5);}
+.btn-hero-secondary{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-hero-secondary:hover{border-color:rgba(255,255,255,.25);color:var(--text);}
+.hero-stats{display:flex;gap:32px;flex-wrap:wrap;}
+.hero-stat-item{display:flex;flex-direction:column;}
+.hero-stat-num{font-family:'Orbitron',sans-serif;font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--cyan),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-stat-label{font-size:0.75rem;color:var(--text3);letter-spacing:0.05em;font-weight:600;}
+
+/* hero visual */
+.hero-visual{position:relative;height:520px;}
+.hv-phone{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:200px;background:var(--card);border:2px solid rgba(255,255,255,0.1);border-radius:32px;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.05);z-index:4;}
+.hv-phone-screen{border-radius:24px;overflow:hidden;aspect-ratio:9/16;background:linear-gradient(135deg,#1a0a2e,#0a1a2e);display:flex;align-items:center;justify-content:center;}
+.hv-phone-content{width:100%;height:100%;background:linear-gradient(180deg,#1a0533 0%,#06001a 40%,#001533 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;}
+.hv-product-img{width:80px;height:80px;border-radius:14px;background:linear-gradient(135deg,#c77dff,#e040fb);display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 8px 24px rgba(199,125,255,0.4);}
+.hv-product-name{font-family:'Orbitron',sans-serif;font-size:0.5rem;font-weight:700;color:#fff;letter-spacing:0.1em;text-align:center;}
+.hv-product-sub{font-size:0.45rem;color:rgba(255,255,255,0.5);text-align:center;}
+.hv-badge-ai{background:linear-gradient(135deg,var(--purple),var(--cyan));border-radius:100px;padding:2px 8px;font-size:0.42rem;font-weight:700;color:#fff;letter-spacing:0.08em;}
+
+/* floating cards around phone */
+.hv-card{position:absolute;background:var(--card);border:1px solid var(--border);border-radius:var(--r2);padding:10px 14px;backdrop-filter:blur(10px);z-index:5;box-shadow:0 8px 32px rgba(0,0,0,0.4);}
+.hv-card-tool{font-family:'Orbitron',sans-serif;font-size:0.55rem;font-weight:700;letter-spacing:0.08em;margin-bottom:2px;}
+.hv-card-desc{font-size:0.65rem;color:var(--text3);}
+.hv-card.c1{top:6%;left:0;animation:floatA 4s ease-in-out infinite;}
+.hv-card.c2{top:28%;right:0;animation:floatB 4.5s ease-in-out infinite .5s;}
+.hv-card.c3{bottom:22%;left:2%;animation:floatA 5s ease-in-out infinite 1s;}
+.hv-card.c4{bottom:6%;right:4%;animation:floatB 3.8s ease-in-out infinite .8s;}
+@keyframes floatA{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes floatB{0%,100%{transform:translateY(0);}50%{transform:translateY(8px);}}
+.hv-glow{position:absolute;width:300px;height:300px;background:radial-gradient(circle,rgba(124,77,255,0.22),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2;}
+
+/* ── TRUST BAR ── */
+#trust{padding:32px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.trust-inner{display:flex;align-items:center;justify-content:center;gap:48px;flex-wrap:wrap;}
+.trust-item{display:flex;align-items:center;gap:8px;color:var(--text3);font-size:0.8rem;font-weight:600;letter-spacing:0.06em;}
+.trust-icon{font-size:1.1rem;}
+.trust-divider{width:1px;height:20px;background:var(--border);}
+
+/* ── SECTION HEADERS ── */
+.sec-eyebrow{font-size:0.72rem;font-weight:700;letter-spacing:0.15em;color:var(--purple2);margin-bottom:10px;text-transform:uppercase;}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;line-height:1.2;margin-bottom:14px;}
+.sec-sub{font-size:0.95rem;color:var(--text2);line-height:1.7;max-width:540px;}
+.sec-header{margin-bottom:50px;}
+.sec-header.center{text-align:center;}
+.sec-header.center .sec-sub{margin:0 auto;}
+
+/* ── TOOLS SECTION ── */
+#tools{padding:100px 0;}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;}
+.tool-card-l{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:24px;transition:all .25s;cursor:default;position:relative;overflow:hidden;}
+.tool-card-l::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .25s;}
+.tool-card-l:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.12);box-shadow:0 12px 40px rgba(0,0,0,.4);}
+.tool-card-l:hover::before{opacity:1;}
+.tc-icon{font-size:1.8rem;margin-bottom:14px;display:block;}
+.tc-name{font-family:'Orbitron',sans-serif;font-size:0.78rem;font-weight:700;letter-spacing:0.06em;margin-bottom:6px;}
+.tc-desc{font-size:0.82rem;color:var(--text2);line-height:1.55;}
+.tc-badge{display:inline-block;margin-top:12px;padding:3px 10px;border-radius:100px;font-size:0.65rem;font-weight:700;letter-spacing:0.06em;}
+/* tool card accent colors */
+.tc-cyan::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.tc-cyan .tc-name{color:var(--cyan);}
+.tc-cyan .tc-badge{background:rgba(0,212,255,.1);color:var(--cyan);border:1px solid rgba(0,212,255,.2);}
+.tc-purple::before{background:linear-gradient(90deg,transparent,var(--purple2),transparent);}
+.tc-purple .tc-name{color:var(--purple2);}
+.tc-purple .tc-badge{background:rgba(179,136,255,.1);color:var(--purple2);border:1px solid rgba(179,136,255,.2);}
+.tc-orange::before{background:linear-gradient(90deg,transparent,#ff9100,transparent);}
+.tc-orange .tc-name{color:#ff9100;}
+.tc-orange .tc-badge{background:rgba(255,145,0,.1);color:#ff9100;border:1px solid rgba(255,145,0,.2);}
+.tc-green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);}
+.tc-green .tc-name{color:var(--green);}
+.tc-green .tc-badge{background:rgba(0,230,118,.1);color:var(--green);border:1px solid rgba(0,230,118,.2);}
+.tc-pink::before{background:linear-gradient(90deg,transparent,var(--pink),transparent);}
+.tc-pink .tc-name{color:var(--pink);}
+.tc-pink .tc-badge{background:rgba(255,64,129,.1);color:var(--pink);border:1px solid rgba(255,64,129,.2);}
+.tc-teal::before{background:linear-gradient(90deg,transparent,#1de9b6,transparent);}
+.tc-teal .tc-name{color:#1de9b6;}
+.tc-teal .tc-badge{background:rgba(29,233,182,.1);color:#1de9b6;border:1px solid rgba(29,233,182,.2);}
+.tc-amber::before{background:linear-gradient(90deg,transparent,#ffb74d,transparent);}
+.tc-amber .tc-name{color:#ffb74d;}
+.tc-amber .tc-badge{background:rgba(255,183,77,.1);color:#ffb74d;border:1px solid rgba(255,183,77,.2);}
+.tc-red::before{background:linear-gradient(90deg,transparent,#ef5350,transparent);}
+.tc-red .tc-name{color:#ef5350;}
+.tc-red .tc-badge{background:rgba(239,83,80,.1);color:#ef5350;border:1px solid rgba(239,83,80,.2);}
+
+/* ── HOW IT WORKS ── */
+#howto{padding:100px 0;background:linear-gradient(180deg,transparent,rgba(124,77,255,0.04),transparent);}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;position:relative;}
+.steps-grid::before{content:'';position:absolute;top:36px;left:calc(16.66% + 16px);right:calc(16.66% + 16px);height:1px;background:linear-gradient(90deg,var(--purple),var(--cyan));opacity:.3;z-index:0;}
+.step-card{text-align:center;position:relative;z-index:1;}
+.step-num{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,rgba(124,77,255,.2),rgba(0,212,255,.1));border:1px solid rgba(124,77,255,.3);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-family:'Orbitron',sans-serif;font-size:1.2rem;font-weight:900;color:var(--purple2);}
+.step-title{font-family:'Orbitron',sans-serif;font-size:0.8rem;font-weight:700;letter-spacing:0.06em;color:var(--text);margin-bottom:10px;}
+.step-desc{font-size:0.85rem;color:var(--text2);line-height:1.6;}
+.step-icon{font-size:1.6rem;margin-bottom:12px;display:block;}
+
+/* ── TIKTOK SPOTLIGHT ── */
+#tiktok{padding:100px 0;}
+.tiktok-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+.tiktok-visual{position:relative;}
+.tt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.tt-ad-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden;transition:transform .2s;}
+.tt-ad-card:hover{transform:scale(1.02);}
+.tt-ad-thumb{aspect-ratio:9/16;background:linear-gradient(135deg,#1a0533,#001533);display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative;}
+.tt-ad-badge{position:absolute;top:6px;left:6px;padding:2px 8px;border-radius:20px;font-size:0.55rem;font-weight:700;letter-spacing:.05em;}
+.tt-ad-info{padding:8px 10px;}
+.tt-ad-title{font-size:0.65rem;color:var(--text2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.tt-ad-stat{font-size:0.6rem;color:var(--text3);margin-top:4px;}
+.tiktok-content .sec-title .grad{background:linear-gradient(135deg,#ff0050,#ff6b35);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tt-feature-list{margin-top:28px;display:flex;flex-direction:column;gap:14px;}
+.tt-feature{display:flex;align-items:flex-start;gap:12px;}
+.tt-feature-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.tt-feature-text .ttf-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:0.88rem;color:var(--text);margin-bottom:2px;}
+.tt-feature-text .ttf-sub{font-size:0.78rem;color:var(--text3);line-height:1.4;}
+
+/* ── PROMPT LIBRARY CALLOUT ── */
+#promptlib-section{padding:80px 0;}
+.pl-callout{background:linear-gradient(135deg,rgba(124,77,255,0.08),rgba(0,212,255,0.05));border:1px solid rgba(124,77,255,0.2);border-radius:var(--r4);padding:60px;display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;}
+.pl-callout-title{font-family:'Orbitron',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:10px;}
+.pl-callout-title .grad{background:linear-gradient(135deg,var(--purple2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.pl-callout-sub{font-size:0.9rem;color:var(--text2);line-height:1.6;max-width:500px;}
+.pl-cats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.pl-cat-chip{padding:4px 12px;background:rgba(124,77,255,.12);border:1px solid rgba(124,77,255,.2);border-radius:100px;font-size:0.7rem;font-weight:600;color:var(--purple2);}
+
+/* ── TESTIMONIALS ── */
+#testimonials{padding:100px 0;}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.testi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:28px;transition:border-color .2s;}
+.testi-card:hover{border-color:rgba(124,77,255,.25);}
+.testi-stars{color:#ffd740;font-size:0.8rem;letter-spacing:2px;margin-bottom:14px;}
+.testi-text{font-size:0.9rem;color:var(--text2);line-height:1.7;margin-bottom:20px;font-style:italic;}
+.testi-author{display:flex;align-items:center;gap:12px;}
+.testi-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.testi-name{font-weight:700;font-size:0.85rem;color:var(--text);}
+.testi-role{font-size:0.72rem;color:var(--text3);}
+
+/* ── PRICING ── */
+#pricing{padding:100px 0;}
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:50px;}
+.price-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r3);padding:32px;position:relative;transition:all .25s;}
+.price-card:hover{border-color:rgba(255,255,255,.12);transform:translateY(-4px);}
+.price-card.featured{border-color:var(--purple);box-shadow:0 0 40px rgba(124,77,255,.2);}
+.price-badge-pop{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,var(--purple),var(--purple2));padding:4px 16px;border-radius:100px;font-size:0.68rem;font-weight:700;letter-spacing:.08em;color:#fff;white-space:nowrap;}
+.price-plan{font-family:'Orbitron',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:.12em;color:var(--text3);margin-bottom:10px;}
+.price-amount{font-family:'Orbitron',sans-serif;font-size:2.4rem;font-weight:900;margin-bottom:4px;line-height:1;}
+.price-amount span{font-size:1rem;color:var(--text3);font-weight:400;margin-left:2px;}
+.price-period{font-size:0.75rem;color:var(--text3);margin-bottom:24px;}
+.price-features{list-style:none;margin-bottom:28px;display:flex;flex-direction:column;gap:10px;}
+.price-features li{display:flex;align-items:center;gap:8px;font-size:0.83rem;color:var(--text2);}
+.price-features li::before{content:'✓';color:var(--green);font-weight:700;font-size:0.75rem;flex-shrink:0;}
+.price-features li.off{color:var(--text3);}
+.price-features li.off::before{content:'–';color:var(--text3);}
+.price-divider{height:1px;background:var(--border);margin-bottom:24px;}
+.btn-plan{display:block;width:100%;padding:12px;text-align:center;border-radius:var(--r);font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:700;letter-spacing:.06em;cursor:pointer;text-decoration:none;transition:all .2s;}
+.btn-plan-outline{background:transparent;border:1px solid var(--border);color:var(--text2);}
+.btn-plan-outline:hover{border-color:rgba(255,255,255,.25);color:var(--text);}
+.btn-plan-solid{background:linear-gradient(135deg,var(--purple),var(--purple2));border:none;color:#fff;box-shadow:0 4px 20px rgba(124,77,255,.3);}
+.btn-plan-solid:hover{opacity:.9;box-shadow:0 8px 28px rgba(124,77,255,.45);}
+
+/* ── FINAL CTA ── */
+#cta{padding:120px 0;text-align:center;}
+.cta-inner{max-width:680px;margin:0 auto;}
+.cta-title{font-family:'Orbitron',sans-serif;font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:900;line-height:1.15;margin-bottom:16px;}
+.cta-title .grad{background:linear-gradient(135deg,var(--purple2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-sub{font-size:1rem;color:var(--text2);line-height:1.7;margin-bottom:36px;}
+.cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.cta-note{margin-top:16px;font-size:0.75rem;color:var(--text3);}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:48px 0 32px;}
+.footer-inner{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px;}
+.footer-brand .logo{font-family:'Orbitron',sans-serif;font-size:1rem;font-weight:800;color:var(--text);display:block;margin-bottom:10px;}
+.footer-brand .logo span{color:var(--cyan);}
+.footer-brand p{font-size:0.8rem;color:var(--text3);line-height:1.6;max-width:220px;}
+.footer-col-title{font-family:'Orbitron',sans-serif;font-size:0.62rem;font-weight:700;letter-spacing:.12em;color:var(--text3);margin-bottom:16px;text-transform:uppercase;}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.footer-links a{font-size:0.82rem;color:var(--text3);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--text);}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.footer-copyright{font-size:0.72rem;color:var(--text3);}
+.footer-powered{display:flex;align-items:center;gap:8px;font-size:0.72rem;color:var(--text3);}
+.footer-powered span{color:var(--purple2);font-weight:600;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .hero-inner,.tiktok-inner{grid-template-columns:1fr;}
+  .hero-visual{height:360px;order:-1;}
+  .steps-grid{grid-template-columns:1fr;}
+  .steps-grid::before{display:none;}
+  .testi-grid,.pricing-grid{grid-template-columns:1fr;}
+  .footer-inner{grid-template-columns:1fr 1fr;}
+  .pl-callout{grid-template-columns:1fr;text-align:center;}
+  .pl-cats{justify-content:center;}
+  nav{padding:0 20px;}
+  .nav-links,.nav-actions .btn-outline{display:none;}
+  .nav-hamburger{display:flex;}
+  .tt-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:600px){
+  #hero{padding:120px 0 60px;}
+  .hero-ctas{flex-direction:column;}
+  .btn-hero{justify-content:center;}
+  .trust-inner{gap:24px;}
+  .trust-divider{display:none;}
+  .tools-grid{grid-template-columns:1fr;}
+  .footer-inner{grid-template-columns:1fr;}
+  .tt-grid{grid-template-columns:1fr 1fr;}
+  .pl-callout{padding:32px 20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+  <a href="/" class="nav-logo">x<span>UGC</span> AI Studio</a>
+  <ul class="nav-links">
+    <li><a href="#tools">Tools</a></li>
+    <li><a href="#howto">How It Works</a></li>
+    <li><a href="#tiktok">TikTok Intel</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <div class="nav-actions">
+    <a href="/login.html" class="btn-outline">Login</a>
+    <a href="/register.html" class="btn-primary-sm">Get Started →</a>
+  </div>
+  <div class="nav-hamburger" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobileMenu" style="display:none;position:fixed;top:70px;left:0;right:0;background:rgba(7,7,15,0.98);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:24px;z-index:99;display:none;flex-direction:column;gap:16px;">
+  <a href="#tools" style="color:var(--text2);text-decoration:none;font-size:1rem;font-weight:600;" onclick="toggleMobileMenu()">Tools</a>
+  <a href="#howto" style="color:var(--text2);text-decoration:none;font-size:1rem;font-weight:600;" onclick="toggleMobileMenu()">How It Works</a>
+  <a href="#tiktok" style="color:var(--text2);text-decoration:none;font-size:1rem;font-weight:600;" onclick="toggleMobileMenu()">TikTok Intel</a>
+  <a href="#pricing" style="color:var(--text2);text-decoration:none;font-size:1rem;font-weight:600;" onclick="toggleMobileMenu()">Pricing</a>
+  <hr style="border:none;border-top:1px solid var(--border);">
+  <a href="/login.html" class="btn-outline" style="text-align:center;">Login</a>
+  <a href="/register.html" class="btn-primary-sm" style="text-align:center;">Get Started →</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section id="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-eyebrow">✦ Powered by Google Gemini 2.0 Flash</div>
+        <h1 class="hero-title">
+          Create <span class="grad">Scroll-Stopping</span><br>
+          UGC Ads with AI
+        </h1>
+        <p class="hero-sub">Generate professional product images, TikTok-ready video scripts, authentic Filipino voice-overs, and 9:16 promotional shoots — all in one AI-powered studio.</p>
+        <div class="hero-ctas">
+          <a href="/register.html" class="btn-hero btn-hero-primary">⚡ Start Creating Free</a>
+          <a href="/login.html" class="btn-hero btn-hero-secondary">→ Login to Studio</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">10+</span>
+            <span class="hero-stat-label">AI Tools</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">100+</span>
+            <span class="hero-stat-label">UGC Prompts</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">9:16</span>
+            <span class="hero-stat-label">TikTok Ready</span>
+          </div>
+          <div class="hero-stat-item">
+            <span class="hero-stat-num">PH</span>
+            <span class="hero-stat-label">Filipino VO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual -->
+      <div class="hero-visual">
+        <div class="hv-glow"></div>
+
+        <!-- Phone mockup -->
+        <div class="hv-phone">
+          <div class="hv-phone-screen">
+            <div class="hv-phone-content">
+              <div class="hv-product-img">🧴</div>
+              <div class="hv-product-name">AURA GLOW SERUM</div>
+              <div class="hv-product-sub">Premium Skincare · PH 🇵🇭</div>
+              <div class="hv-badge-ai">✦ AI GENERATED</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Floating feature cards -->
+        <div class="hv-card c1">
+          <div class="hv-card-tool" style="color:var(--cyan);">🖼 IMAGE GEN</div>
+          <div class="hv-card-desc">Product photo ready</div>
+        </div>
+        <div class="hv-card c2">
+          <div class="hv-card-tool" style="color:var(--purple2);">🎬 VIDEO PROMPT</div>
+          <div class="hv-card-desc">Scene breakdown done</div>
+        </div>
+        <div class="hv-card c3">
+          <div class="hv-card-tool" style="color:#ffb74d;">🎙 VOICE VO</div>
+          <div class="hv-card-desc">Filipino script ready</div>
+        </div>
+        <div class="hv-card c4">
+          <div class="hv-card-tool" style="color:#ff4081;">📱 TIKTOK TRENDS</div>
+          <div class="hv-card-desc">Top PH ads loaded</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TRUST BAR ═══ -->
+<section id="trust">
+  <div class="container">
+    <div class="trust-inner">
+      <div class="trust-item"><span class="trust-icon">⚡</span> Google Gemini 2.0 Flash</div>
+      <div class="trust-divider"></div>
+      <div class="trust-item"><span class="trust-icon">✂️</span> remove.bg AI</div>
+      <div class="trust-divider"></div>
+      <div class="trust-item"><span class="trust-icon">📱</span> TikTok Ads Intelligence</div>
+      <div class="trust-divider"></div>
+      <div class="trust-item"><span class="trust-icon">🔒</span> Secure JWT Auth</div>
+      <div class="trust-divider"></div>
+      <div class="trust-item"><span class="trust-icon">🇵🇭</span> Built for Filipino Creators</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TOOLS ═══ -->
+<section id="tools">
+  <div class="container">
+    <div class="sec-header">
+      <div class="sec-eyebrow">✦ The Complete Toolkit</div>
+      <h2 class="sec-title">10+ AI Tools in One Studio</h2>
+      <p class="sec-sub">Everything you need to create, optimize, and scale your UGC content — no Photoshop, no video editors, no copywriters needed.</p>
+    </div>
+    <div class="tools-grid">
+
+      <div class="tool-card-l tc-cyan">
+        <span class="tc-icon">🖼</span>
+        <div class="tc-name">Image Generator</div>
+        <p class="tc-desc">Composite model + product photos into scroll-stopping UGC visuals using Gemini Imagen.</p>
+        <span class="tc-badge">GEMINI IMAGEN</span>
+      </div>
+
+      <div class="tool-card-l tc-purple">
+        <span class="tc-icon">🎬</span>
+        <div class="tc-name">Video Prompt Generator</div>
+        <p class="tc-desc">Generate 7-section scene breakdowns, creator briefs, and copy-paste prompts for Runway, Kling & Pika.</p>
+        <span class="tc-badge">SCENE & SCRIPT</span>
+      </div>
+
+      <div class="tool-card-l tc-amber">
+        <span class="tc-icon">🎙</span>
+        <div class="tc-name">Voice Generator</div>
+        <p class="tc-desc">Write Taglish commercial scripts and render native Filipino voice-overs with 8 voice characters.</p>
+        <span class="tc-badge">PINOY VO</span>
+      </div>
+
+      <div class="tool-card-l tc-orange">
+        <span class="tc-icon">📷</span>
+        <div class="tc-name">Promotional Studio</div>
+        <p class="tc-desc">Generate 9:16, 1:1, 4:5, and 16:9 product photoshoots with 20+ scene presets and UGC camera styles.</p>
+        <span class="tc-badge">9:16 READY</span>
+      </div>
+
+      <div class="tool-card-l tc-pink">
+        <span class="tc-icon">📱</span>
+        <div class="tc-name">TikTok Trends</div>
+        <p class="tc-desc">Spy on the top-performing TikTok ads by country. Watch creatives, find winning hooks, get inspired.</p>
+        <span class="tc-badge">TIKTOK INTEL</span>
+      </div>
+
+      <div class="tool-card-l tc-green">
+        <span class="tc-icon">✂️</span>
+        <div class="tc-name">BG Remover</div>
+        <p class="tc-desc">One-click background removal powered by remove.bg AI. Get clean transparent PNGs instantly.</p>
+        <span class="tc-badge">REMOVE.BG</span>
+      </div>
+
+      <div class="tool-card-l tc-teal">
+        <span class="tc-icon">🪄</span>
+        <div class="tc-name">Watermark Remover</div>
+        <p class="tc-desc">Remove watermarks with 3 methods: Gemini AI Auto, Region Selection, and Paint & Fill inpainting.</p>
+        <span class="tc-badge">3-METHOD AI</span>
+      </div>
+
+      <div class="tool-card-l tc-red">
+        <span class="tc-icon">📚</span>
+        <div class="tc-name">Prompt Library</div>
+        <p class="tc-desc">100+ pre-built UGC ad prompts for 10 product categories — shoes, bags, skincare, cosmetics, and more.</p>
+        <span class="tc-badge">100+ PROMPTS</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section id="howto">
+  <div class="container">
+    <div class="sec-header center">
+      <div class="sec-eyebrow">✦ Simple Process</div>
+      <h2 class="sec-title">From Product to Ad in 3 Steps</h2>
+      <p class="sec-sub">No design skills. No copywriting experience. Just upload, choose your tool, and generate.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <span class="step-icon">📦</span>
+        <div class="step-title">Upload Your Product</div>
+        <p class="step-desc">Upload your product photo or describe your product. Optionally add a model photo for compositing.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <span class="step-icon">⚡</span>
+        <div class="step-title">Choose Your AI Tool</div>
+        <p class="step-desc">Pick from Image Generator, Video Prompt, Voice VO, Promo Studio — or let Prompt Library guide you.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <span class="step-icon">🚀</span>
+        <div class="step-title">Generate & Export</div>
+        <p class="step-desc">Hit generate and get a professional UGC ad in seconds. Download, copy, or use directly in your campaign.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TIKTOK SPOTLIGHT ═══ -->
+<section id="tiktok">
+  <div class="container">
+    <div class="tiktok-inner">
+      <div class="tiktok-visual">
+        <div class="tt-grid">
+          <div class="tt-ad-card">
+            <div class="tt-ad-thumb" style="background:linear-gradient(135deg,#1a0533,#001533);">
+              🧴
+              <div class="tt-ad-badge" style="background:rgba(124,77,255,.85);color:#fff;">Video Views</div>
+            </div>
+            <div class="tt-ad-info">
+              <div class="tt-ad-title">Skincare routine that changed everything ✨</div>
+              <div class="tt-ad-stat">♥ 78.8K · CTR 0.33%</div>
+            </div>
+          </div>
+          <div class="tt-ad-card">
+            <div class="tt-ad-thumb" style="background:linear-gradient(135deg,#001a10,#001530);">
+              👟
+              <div class="tt-ad-badge" style="background:rgba(0,212,255,.85);color:#000;">Reach</div>
+            </div>
+            <div class="tt-ad-info">
+              <div class="tt-ad-title">These sneakers sold out in 3 hours 🔥</div>
+              <div class="tt-ad-stat">♥ 34.5K · CTR 0.59%</div>
+            </div>
+          </div>
+          <div class="tt-ad-card">
+            <div class="tt-ad-thumb" style="background:linear-gradient(135deg,#1a1000,#0d0800);">
+              💄
+              <div class="tt-ad-badge" style="background:rgba(0,200,83,.85);color:#000;">Conversion</div>
+            </div>
+            <div class="tt-ad-info">
+              <div class="tt-ad-title">Which capsule cream matches your skin? ✨</div>
+              <div class="tt-ad-stat">♥ 10.1K · CTR 0.98%</div>
+            </div>
+          </div>
+          <div class="tt-ad-card">
+            <div class="tt-ad-thumb" style="background:linear-gradient(135deg,#1a0010,#0d0020);">
+              👗
+              <div class="tt-ad-badge" style="background:rgba(255,183,77,.85);color:#000;">Traffic</div>
+            </div>
+            <div class="tt-ad-info">
+              <div class="tt-ad-title">Festival season outfit reveal 💅</div>
+              <div class="tt-ad-stat">♥ 4.7K · CTR 0.22%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tiktok-content">
+        <div class="sec-eyebrow">✦ TikTok Intelligence</div>
+        <h2 class="sec-title">Spy on <span class="grad">Top-Performing</span> TikTok Ads</h2>
+        <p class="sec-sub">See what's actually working on TikTok right now. Browse real top ads by country, filter by objective, and use them as inspiration for your own creatives.</p>
+        <div class="tt-feature-list">
+          <div class="tt-feature">
+            <div class="tt-feature-icon" style="background:rgba(255,0,80,.12);">📱</div>
+            <div class="tt-feature-text">
+              <div class="ttf-title">Real Ads, Real Data</div>
+              <div class="ttf-sub">Filter by PH, US, SG and more. See actual CTR, likes, and campaign objectives.</div>
+            </div>
+          </div>
+          <div class="tt-feature">
+            <div class="tt-feature-icon" style="background:rgba(124,77,255,.12);">▶</div>
+            <div class="tt-feature-text">
+              <div class="ttf-title">Play Any Ad in Studio</div>
+              <div class="ttf-sub">Watch the full video inside the studio with one click — no TikTok account needed.</div>
+            </div>
+          </div>
+          <div class="tt-feature">
+            <div class="tt-feature-icon" style="background:rgba(0,212,255,.12);">💡</div>
+            <div class="tt-feature-text">
+              <div class="ttf-title">Inspire Your Next Campaign</div>
+              <div class="ttf-sub">Hit "Inspire" on any ad and it instantly pre-fills your Video Prompt Generator.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PROMPT LIBRARY CALLOUT ═══ -->
+<section id="promptlib-section">
+  <div class="container">
+    <div class="pl-callout">
+      <div>
+        <div class="sec-eyebrow">✦ Included Free</div>
+        <h2 class="pl-callout-title">100+ Ready-to-Use <span class="grad">UGC Prompts</span></h2>
+        <p class="pl-callout-sub">Pre-built prompts for Image, Video, Voice, and Promo Studio — organized by product category. Compatible with Gemini, ChatGPT, and Claude.</p>
+        <div class="pl-cats">
+          <span class="pl-cat-chip">👟 Shoes</span>
+          <span class="pl-cat-chip">👜 Bags</span>
+          <span class="pl-cat-chip">🧴 Skincare</span>
+          <span class="pl-cat-chip">💄 Cosmetics</span>
+          <span class="pl-cat-chip">👗 Dress</span>
+          <span class="pl-cat-chip">👕 T-Shirts</span>
+          <span class="pl-cat-chip">⌚ Watches</span>
+          <span class="pl-cat-chip">💍 Jewelry</span>
+          <span class="pl-cat-chip">+ More</span>
+        </div>
+      </div>
+      <a href="/register.html" class="btn-hero btn-hero-primary" style="white-space:nowrap;flex-shrink:0;">Browse Library →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TESTIMONIALS ═══ -->
+<section id="testimonials">
+  <div class="container">
+    <div class="sec-header center">
+      <div class="sec-eyebrow">✦ Creator Reviews</div>
+      <h2 class="sec-title">Loved by Filipino Creators</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"Ang galing! Yung Image Generator nag-compose ng product photo na parang professional photographer. Nalinis na yung background, perfect yung lighting. My TikTok shop sales jumped 3x in the first week!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7c4dff,#b388ff);">👩</div>
+          <div>
+            <div class="testi-name">Sofia Reyes</div>
+            <div class="testi-role">TikTok Shop Seller · Metro Manila</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card" style="border-color:rgba(124,77,255,.2);">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The Voice Generator is a game changer. Yung Filipino voice-over sounds super natural — parang totoong commercial. Nag-save ako ng thousands sa voice talent fees every month. Highly recommend!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#ff6d00,#ffd740);">👨</div>
+          <div>
+            <div class="testi-name">Marcus Santos</div>
+            <div class="testi-role">Dropshipper & Content Creator</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">"The TikTok Trends feature alone is worth it. I can see what's working in the PH market, copy the hook style, and generate my own script in minutes. My CTR improved from 0.3% to 1.2% in 2 weeks!"</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#00d4ff,#00e676);">👩</div>
+          <div>
+            <div class="testi-name">Joy Aquino</div>
+            <div class="testi-role">Virtual Assistant & Ad Strategist</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRICING ═══ -->
+<section id="pricing">
+  <div class="container">
+    <div class="sec-header center">
+      <div class="sec-eyebrow">✦ Simple Pricing</div>
+      <h2 class="sec-title">Start Free, Scale as You Grow</h2>
+      <p class="sec-sub">No credit card required to start. Bring your own Gemini API key for unlimited AI generations.</p>
+    </div>
+    <div class="pricing-grid">
+
+      <div class="price-card">
+        <div class="price-plan">STARTER</div>
+        <div class="price-amount">Free<span></span></div>
+        <div class="price-period">Forever free · Bring your own API key</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>All 10+ AI Tools</li>
+          <li>Unlimited generations*</li>
+          <li>Prompt Library (100+ prompts)</li>
+          <li>TikTok Trends Intelligence</li>
+          <li>My Project History</li>
+          <li class="off">Priority generation queue</li>
+          <li class="off">Commercial license</li>
+        </ul>
+        <a href="/register.html" class="btn-plan btn-plan-outline">Get Started Free</a>
+        <p style="font-size:0.65rem;color:var(--text3);margin-top:8px;text-align:center;">*Uses your own Google Gemini API key</p>
+      </div>
+
+      <div class="price-card featured">
+        <div class="price-badge-pop">✦ MOST POPULAR</div>
+        <div class="price-plan">CREATOR PRO</div>
+        <div class="price-amount">₱499<span>/mo</span></div>
+        <div class="price-period">Billed monthly · Cancel anytime</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Everything in Starter</li>
+          <li>Managed API key (no setup)</li>
+          <li>Priority generation queue</li>
+          <li>Commercial license included</li>
+          <li>TikTok PH trending reports</li>
+          <li>Email support</li>
+          <li class="off">Multi-seat access</li>
+        </ul>
+        <a href="/register.html" class="btn-plan btn-plan-solid">Start Creator Pro</a>
+      </div>
+
+      <div class="price-card">
+        <div class="price-plan">AGENCY</div>
+        <div class="price-amount">₱1,499<span>/mo</span></div>
+        <div class="price-period">Up to 5 team seats</div>
+        <div class="price-divider"></div>
+        <ul class="price-features">
+          <li>Everything in Creator Pro</li>
+          <li>5 team member seats</li>
+          <li>Client project folders</li>
+          <li>Bulk ad generation</li>
+          <li>White-label outputs</li>
+          <li>Dedicated support</li>
+          <li>Custom prompt templates</li>
+        </ul>
+        <a href="/register.html" class="btn-plan btn-plan-outline">Contact for Agency</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FINAL CTA ═══ -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="sec-eyebrow" style="text-align:center;">✦ Ready to Create?</div>
+      <h2 class="cta-title">Stop Spending Hours on<br><span class="grad">UGC Content Creation</span></h2>
+      <p class="cta-sub">Join thousands of Filipino creators and online sellers who are already generating scroll-stopping ads with AI in minutes — not days.</p>
+      <div class="cta-btns">
+        <a href="/register.html" class="btn-hero btn-hero-primary">⚡ Create Your Free Account</a>
+        <a href="/login.html" class="btn-hero btn-hero-secondary">Login to Studio →</a>
+      </div>
+      <p class="cta-note">Free forever with your own API key · No credit card required</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo">x<span>UGC</span> AI Studio</span>
+        <p>The all-in-one AI-powered UGC content creation suite built for Filipino creators and online sellers.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Tools</div>
+        <ul class="footer-links">
+          <li><a href="/app">Image Generator</a></li>
+          <li><a href="/app">Video Prompt</a></li>
+          <li><a href="/app">Voice Generator</a></li>
+          <li><a href="/app">Promo Studio</a></li>
+          <li><a href="/app">BG Remover</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Features</div>
+        <ul class="footer-links">
+          <li><a href="/app">TikTok Trends</a></li>
+          <li><a href="/app">Prompt Library</a></li>
+          <li><a href="/app">Watermark Remover</a></li>
+          <li><a href="/app">My Project Hub</a></li>
+          <li><a href="/app">QR Code Generator</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Account</div>
+        <ul class="footer-links">
+          <li><a href="/register.html">Create Account</a></li>
+          <li><a href="/login.html">Login</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copyright">© 2025 xUGC AI Studio. All rights reserved.</div>
+      <div class="footer-powered">Powered by <span>Google Gemini</span> · Built for 🇵🇭 Filipino Creators</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Check auth — if logged in, show "Open Studio" in nav
+fetch('/api/auth/me', { credentials:'include' })
+  .then(r => r.ok ? r.json() : null)
+  .then(user => {
+    if (!user) return;
+    const actions = document.querySelector('.nav-actions');
+    if (actions) {
+      actions.innerHTML = `
+        <span style="font-size:0.8rem;color:var(--text3);">Hi, <strong style="color:var(--text);">${user.username}</strong></span>
+        <a href="/app" class="btn-primary-sm">Open Studio →</a>`;
+    }
+    // update hero CTAs
+    const heroCtas = document.querySelector('.hero-ctas');
+    if (heroCtas) {
+      heroCtas.innerHTML = `<a href="/app" class="btn-hero btn-hero-primary">⚡ Open Studio</a>`;
+    }
+  })
+  .catch(() => null);
+
+// Mobile menu
+let menuOpen = false;
+function toggleMobileMenu() {
+  menuOpen = !menuOpen;
+  const m = document.getElementById('mobileMenu');
+  m.style.display = menuOpen ? 'flex' : 'none';
+}
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth', block:'start' }); }
+  });
+});
+
+// Nav scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  nav.style.boxShadow = window.scrollY > 20 ? '0 4px 30px rgba(0,0,0,0.4)' : 'none';
+});
+</script>
+</body>
+</html>

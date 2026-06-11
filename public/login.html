@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>xUGC — Login</title>
+<link rel="stylesheet" href="auth.css"/>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="card" id="card">
+  <div class="brand-icon">🔐</div>
+  <div class="brand-name">xUGC</div>
+  <div class="brand-sub">// AI Content Studio · Restricted Access</div>
+
+  <label class="field-label" for="username">⬡ Username</label>
+  <input class="field-input" type="text" id="username" placeholder="Enter username"
+    autocomplete="username" spellcheck="false" onkeydown="if(event.key==='Enter')login()"/>
+
+  <label class="field-label" for="password">⬡ Password</label>
+  <input class="field-input" type="password" id="password" placeholder="Enter password"
+    autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"/>
+
+  <button class="btn-primary" id="loginBtn" onclick="login()">⬡ &nbsp;Access Studio</button>
+  <div class="msg error" id="msg"></div>
+
+  <div class="divider">or</div>
+  <button class="btn-secondary" onclick="location.href='register.html'">✦ &nbsp;Register</button>
+
+  <div class="footer-note">Authorized users only · xUGC AI Studio</div>
+</div>
+
+<script>
+// If already logged in, go straight to dashboard
+fetch('/api/auth/me', { credentials: 'include' })
+  .then(r => r.ok ? location.replace('/app') : null)
+  .catch(() => null);
+
+async function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const btn = document.getElementById('loginBtn');
+  const msg = document.getElementById('msg');
+  const card = document.getElementById('card');
+  msg.style.display = 'none';
+
+  if (!username || !password) {
+    showError('Please enter your username and password.'); return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Authenticating…';
+
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      btn.textContent = '✓ Access Granted';
+      btn.style.background = 'linear-gradient(135deg,#00e676,#1de9b6)';
+      setTimeout(() => location.replace('/app'), 600);
+    } else {
+      showError(data.error || 'Login failed.');
+      btn.disabled = false;
+      btn.textContent = '⬡  Access Studio';
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+  } catch {
+    showError('Cannot reach server. Is it running?');
+    btn.disabled = false;
+    btn.textContent = '⬡  Access Studio';
+  }
+}
+
+function showError(text) {
+  const msg = document.getElementById('msg');
+  msg.textContent = '⚠ ' + text;
+  msg.className = 'msg error';
+  msg.style.display = 'block';
+}
+</script>
+</body>
+</html>

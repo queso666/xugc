@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>xUGC — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&family=Exo+2:ital,wght@0,700;0,900;1,900&display=swap" rel="stylesheet"/>
+<style>
+/* ── Exact token match with index.html ── */
+:root {
+  --void:    #121014;
+  --deep:    #0e0c11;
+  --panel:   #1a1720;
+  --surface: #1e1b24;
+  --lift:    #221e29;
+  --border:  rgba(255,255,255,0.09);
+  --border2: rgba(0,212,255,0.16);
+  --cyan:    #00D4FF;
+  --cyan2:   #00a8cc;
+  --teal:    #00e5c8;
+  --warm:    #ff9e6d;
+  --blue:    #0057ff;
+  --glow:    rgba(0,212,255,0.08);
+  --text:    #F0EDF5;
+  --text2:   #9e99b0;
+  --text3:   #5a5468;
+  --danger:  #ff6b6b;
+  --green:   #00e5c8;
+  --orange:  #ff9e6d;
+  --r:  10px;
+  --r2: 16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Rajdhani',sans-serif;background:var(--void);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── Animated BG (matches index.html) ── */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.012) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,212,255,0.012) 1px,transparent 1px);
+  background-size:56px 56px;
+  animation:gridDrift 80s linear infinite;
+}
+@keyframes gridDrift{to{background-position:56px 56px;}}
+.bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.orb{position:absolute;border-radius:50%;filter:blur(120px);opacity:0.06;animation:orbFloat 45s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:#00e5ff;top:-150px;left:-150px;animation-delay:0s;}
+.orb2{width:400px;height:400px;background:#2979ff;bottom:-100px;right:-100px;animation-delay:-28s;}
+.orb3{width:300px;height:300px;background:#1de9b6;top:40%;left:60%;animation-delay:-14s;}
+@keyframes orbFloat{
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(30px,-20px) scale(1.05);}
+  66%{transform:translate(-20px,30px) scale(0.95);}
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(18,14,22,0.020) 2px,rgba(18,14,22,0.020) 4px);
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;
+  background:linear-gradient(180deg,rgba(26,23,32,0.98) 0%,rgba(14,12,17,0.95) 100%);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(20px);
+  box-shadow:0 4px 32px rgba(0,0,0,.4),inset 0 -1px 0 rgba(0,212,255,0.08);
+}
+.topbar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,var(--cyan2) 30%,var(--teal) 70%,transparent 100%);
+  opacity:.35;
+}
+.topbar-brand-wrap{display:flex;align-items:center;gap:14px;}
+.topbar-icon{
+  width:38px;height:38px;border-radius:10px;
+  background:rgba(0,212,255,0.07);border:1px solid rgba(0,212,255,0.18);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;
+  box-shadow:0 0 16px rgba(0,212,255,0.1);
+}
+.topbar-brand{
+  font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;letter-spacing:.14em;
+  background:linear-gradient(90deg,var(--cyan),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 10px rgba(0,212,255,.25));
+}
+.topbar-sub{font-family:'JetBrains Mono',monospace;font-size:.54rem;color:var(--text3);letter-spacing:.22em;text-transform:uppercase;margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.admin-badge{
+  font-family:'JetBrains Mono',monospace;font-size:.58rem;letter-spacing:.12em;
+  color:var(--cyan2);background:rgba(0,212,255,0.07);
+  border:1px solid rgba(0,212,255,0.18);padding:6px 14px;border-radius:20px;
+  display:flex;align-items:center;gap:7px;
+}
+.admin-badge::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(0,229,200,.2);}
+.topbar-btn{
+  padding:8px 16px;border-radius:8px;font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;letter-spacing:.1em;cursor:pointer;transition:all .2s;border:1px solid;
+}
+.topbar-btn.dash{color:var(--cyan2);border-color:rgba(0,212,255,.2);background:rgba(0,212,255,.05);}
+.topbar-btn.dash:hover{background:rgba(0,212,255,.12);border-color:rgba(0,212,255,.4);}
+.topbar-btn.logout{color:#ff8080;border-color:rgba(255,107,107,.2);background:rgba(255,107,107,.05);}
+.topbar-btn.logout:hover{background:rgba(255,107,107,.12);}
+
+/* ── LAYOUT ── */
+.layout{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:28px 24px;}
+
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.stat-card{
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--r2);
+  padding:22px 24px;position:relative;overflow:hidden;
+  box-shadow:0 8px 32px -12px rgba(0,0,0,.5);
+  transition:transform .2s,box-shadow .2s;
+}
+.stat-card:hover{transform:translateY(-2px);box-shadow:0 14px 40px -12px rgba(0,0,0,.6);}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,0.03) 0%,transparent 70%);}
+.stat-card.cyan::before{background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.stat-card.cyan::after{background:radial-gradient(ellipse at 50% 0%,rgba(0,212,255,0.05) 0%,transparent 70%);}
+.stat-card.green::before{background:linear-gradient(90deg,transparent,var(--teal),transparent);}
+.stat-card.green::after{background:radial-gradient(ellipse at 50% 0%,rgba(0,229,200,0.05) 0%,transparent 70%);}
+.stat-card.orange::before{background:linear-gradient(90deg,transparent,var(--orange),transparent);}
+.stat-card.orange::after{background:radial-gradient(ellipse at 50% 0%,rgba(255,158,109,0.05) 0%,transparent 70%);}
+.stat-card.blue::before{background:linear-gradient(90deg,transparent,var(--blue),transparent);}
+.stat-card.blue::after{background:radial-gradient(ellipse at 50% 0%,rgba(0,87,255,0.05) 0%,transparent 70%);}
+.stat-icon{font-size:1.4rem;margin-bottom:10px;display:block;}
+.stat-val{font-family:'Orbitron',monospace;font-size:2rem;font-weight:900;margin-bottom:4px;line-height:1;}
+.stat-card.cyan .stat-val{color:var(--cyan);text-shadow:0 0 20px rgba(0,212,255,.4);}
+.stat-card.green .stat-val{color:var(--teal);text-shadow:0 0 20px rgba(0,229,200,.4);}
+.stat-card.orange .stat-val{color:var(--orange);text-shadow:0 0 20px rgba(255,158,109,.4);}
+.stat-card.blue .stat-val{color:#4d8aff;text-shadow:0 0 20px rgba(0,87,255,.4);}
+.stat-label{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:4px;margin-bottom:20px;
+  background:rgba(14,12,17,0.8);border:1px solid var(--border);
+  border-radius:12px;padding:4px;backdrop-filter:blur(10px);
+}
+.tab{
+  flex:1;padding:10px 16px;text-align:center;
+  font-family:'Orbitron',monospace;font-size:.65rem;font-weight:700;letter-spacing:.1em;
+  cursor:pointer;border-radius:9px;transition:all .2s;
+  color:var(--text3);border:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.tab:hover{color:var(--text2);background:rgba(255,255,255,0.03);}
+.tab.active{
+  background:var(--panel);color:var(--cyan);
+  box-shadow:0 2px 16px rgba(0,212,255,.1);
+  border:1px solid rgba(0,212,255,.15);
+}
+.tab .badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:20px;height:18px;padding:0 6px;
+  background:rgba(255,158,109,.15);color:var(--orange);
+  border-radius:9px;font-size:.52rem;font-family:'JetBrains Mono',monospace;
+  border:1px solid rgba(255,158,109,.25);
+}
+.tab.active .badge{background:rgba(0,212,255,.12);color:var(--cyan);border-color:rgba(0,212,255,.25);}
+
+/* ── PANEL ── */
+.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;margin-bottom:24px;
+  box-shadow:0 8px 32px -12px rgba(0,0,0,.4);
+  position:relative;
+}
+.panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(0,212,255,.2),transparent);}
+.panel-hdr{
+  padding:16px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:rgba(14,12,17,0.4);
+}
+.panel-title{
+  font-family:'Orbitron',monospace;font-size:.72rem;font-weight:700;
+  letter-spacing:.12em;color:var(--text);display:flex;align-items:center;gap:8px;
+}
+.panel-body{padding:0;}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;}
+th{
+  font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.18em;
+  color:var(--text3);text-transform:uppercase;padding:11px 16px;
+  background:rgba(14,12,17,0.6);text-align:left;border-bottom:1px solid var(--border);
+}
+td{
+  padding:13px 16px;border-bottom:1px solid rgba(255,255,255,0.04);
+  font-size:.88rem;vertical-align:middle;transition:background .15s;
+}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(0,212,255,0.02);}
+.mono{font-family:'JetBrains Mono',monospace;font-size:.72rem;}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;
+  font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.1em;font-weight:500;
+}
+.badge.active  {background:rgba(0,229,200,.08);color:var(--teal);border:1px solid rgba(0,229,200,.2);}
+.badge.pending {background:rgba(255,158,109,.08);color:var(--orange);border:1px solid rgba(255,158,109,.2);}
+.badge.disabled{background:rgba(255,107,107,.08);color:#ff8080;border:1px solid rgba(255,107,107,.2);}
+.badge.admin   {background:rgba(0,212,255,.08);color:var(--cyan2);border:1px solid rgba(0,212,255,.2);}
+.badge.user    {background:rgba(159,168,218,.08);color:#9fa8da;border:1px solid rgba(159,168,218,.2);}
+.badge.approved{background:rgba(0,229,200,.08);color:var(--teal);border:1px solid rgba(0,229,200,.2);}
+.badge.rejected{background:rgba(255,107,107,.08);color:#ff8080;border:1px solid rgba(255,107,107,.2);}
+
+/* ── ACTION BUTTONS ── */
+.action-wrap{display:flex;gap:5px;flex-wrap:wrap;}
+.btn-sm{
+  padding:5px 11px;border-radius:6px;font-family:'JetBrains Mono',monospace;
+  font-size:.58rem;cursor:pointer;border:1px solid;transition:all .15s;white-space:nowrap;
+}
+.btn-approve{background:rgba(0,229,200,.07);border-color:rgba(0,229,200,.25);color:var(--teal);}
+.btn-approve:hover{background:rgba(0,229,200,.16);}
+.btn-reject {background:rgba(255,107,107,.07);border-color:rgba(255,107,107,.22);color:#ff8080;}
+.btn-reject:hover{background:rgba(255,107,107,.16);}
+.btn-disable{background:rgba(255,158,109,.07);border-color:rgba(255,158,109,.22);color:var(--orange);}
+.btn-disable:hover{background:rgba(255,158,109,.16);}
+.btn-enable {background:rgba(0,212,255,.06);border-color:rgba(0,212,255,.22);color:var(--cyan2);}
+.btn-enable:hover{background:rgba(0,212,255,.14);}
+.btn-delete {background:rgba(255,107,107,.05);border-color:rgba(255,107,107,.18);color:#ff6060;}
+.btn-delete:hover{background:rgba(255,107,107,.14);}
+.btn-promote{background:rgba(159,168,218,.07);border-color:rgba(159,168,218,.22);color:#9fa8da;}
+.btn-promote:hover{background:rgba(159,168,218,.16);}
+
+/* ── ADD USER FORM ── */
+.add-user-form{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr auto;gap:10px;
+  align-items:end;padding:18px 22px;border-bottom:1px solid var(--border);
+  background:rgba(14,12,17,0.4);
+}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-label{font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.18em;color:var(--text3);text-transform:uppercase;}
+.form-input{
+  padding:10px 13px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.form-input:focus{border-color:var(--cyan2);box-shadow:0 0 0 3px rgba(0,212,255,.07);}
+.form-select{
+  padding:10px 13px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;outline:none;cursor:pointer;
+}
+.btn-add{
+  padding:10px 20px;
+  background:linear-gradient(135deg,var(--cyan2),var(--teal));
+  border:none;border-radius:var(--r);color:var(--void);
+  font-family:'Orbitron',monospace;font-size:.68rem;font-weight:900;
+  cursor:pointer;white-space:nowrap;transition:all .2s;
+  box-shadow:0 4px 18px rgba(0,212,255,.25);
+}
+.btn-add:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,212,255,.4);}
+
+/* ── SEARCH ── */
+.search-input{
+  padding:9px 14px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);color:var(--text);font-family:'JetBrains Mono',monospace;
+  font-size:.72rem;outline:none;width:220px;transition:border-color .2s,box-shadow .2s;
+}
+.search-input:focus{border-color:var(--cyan2);box-shadow:0 0 0 3px rgba(0,212,255,.07);}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:9999;
+  padding:12px 20px;border-radius:var(--r);
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.05em;
+  box-shadow:0 8px 32px rgba(0,0,0,.6);transition:all .3s;
+  transform:translateY(80px);opacity:0;max-width:360px;backdrop-filter:blur(10px);
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{background:rgba(0,229,200,.06);border:1px solid rgba(0,229,200,.25);color:var(--teal);}
+.toast.error  {background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.25);color:#ff8080;}
+
+/* ── MSG BOX ── */
+.msg-text{
+  display:none;padding:12px 16px;border-radius:var(--r);
+  font-family:'JetBrains Mono',monospace;font-size:.68rem;margin:0 22px 16px;
+}
+.msg-text.error  {background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.2);color:#ff8080;}
+.msg-text.success{background:rgba(0,229,200,.06);border:1px solid rgba(0,229,200,.2);color:var(--teal);}
+
+.empty-row td{
+  text-align:center;padding:36px;color:var(--text3);
+  font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.1em;
+}
+
+/* ── SECTION DIVIDER ── */
+.section-label{
+  font-family:'JetBrains Mono',monospace;font-size:.56rem;letter-spacing:.22em;
+  color:var(--text3);text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:10px;
+}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+@media(max-width:960px){.stats-row{grid-template-columns:1fr 1fr;}.add-user-form{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.stats-row{grid-template-columns:1fr;}.add-user-form{grid-template-columns:1fr;}.tabs{flex-direction:column;}.topbar{padding:12px 16px;}.layout{padding:20px 14px;}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ── TOPBAR ── -->
+<div class="topbar">
+  <div class="topbar-brand-wrap">
+    <div class="topbar-icon">🛡</div>
+    <div>
+      <div class="topbar-brand">xUGC ADMIN</div>
+      <div class="topbar-sub">// Control Panel · v2.0</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="admin-badge" id="adminBadge">Loading…</div>
+    <a href="/"><button class="topbar-btn dash">← Dashboard</button></a>
+    <button class="topbar-btn logout" onclick="logout()">Sign Out</button>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- STATS -->
+  <div class="section-label">Overview</div>
+  <div class="stats-row">
+    <div class="stat-card cyan">
+      <span class="stat-icon">⬡</span>
+      <div class="stat-val" id="statTotal">—</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+    <div class="stat-card green">
+      <span class="stat-icon">✦</span>
+      <div class="stat-val" id="statActive">—</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+    <div class="stat-card orange">
+      <span class="stat-icon">⏳</span>
+      <div class="stat-val" id="statPending">—</div>
+      <div class="stat-label">Pending Requests</div>
+    </div>
+    <div class="stat-card blue">
+      <span class="stat-icon">🛡</span>
+      <div class="stat-val" id="statAdmins">—</div>
+      <div class="stat-label">Admins</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" id="tab-users"    onclick="switchTab('users')">👥 &nbsp;Users</button>
+    <button class="tab"        id="tab-requests" onclick="switchTab('requests')">📋 &nbsp;Requests <span class="badge" id="pendingBadge">0</span></button>
+    <button class="tab"        id="tab-history"  onclick="switchTab('history')">📜 &nbsp;Activity Log</button>
+  </div>
+
+  <!-- ── USERS TAB ── -->
+  <div id="view-users">
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">⬡ &nbsp;Create User Directly</div>
+      </div>
+      <div class="add-user-form">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" type="text" id="newUsername" placeholder="username" spellcheck="false"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="newEmail" placeholder="user@email.com"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="newPassword" placeholder="min 8 chars"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="form-select" id="newRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button class="btn-add" onclick="createUser()">+ Add User</button>
+      </div>
+      <div class="msg-text" id="createMsg"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">👥 &nbsp;All Users</div>
+        <input class="search-input" type="text" id="userSearch" placeholder="Search username / email…" oninput="renderUsers()"/>
+      </div>
+      <div class="panel-body">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Last Login</th><th>Expires</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── REQUESTS TAB ── -->
+  <div id="view-requests" style="display:none;">
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">📋 &nbsp;Registration Requests</div>
+      </div>
+      <div class="panel-body">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Email</th><th>GCash Ref</th><th>Amount</th><th>Status</th><th>Requested</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="requestsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── HISTORY TAB ── -->
+  <div id="view-history" style="display:none;">
+    <div class="panel">
+      <div class="panel-hdr">
+        <div class="panel-title">📜 &nbsp;All User Activity</div>
+        <input class="search-input" type="text" id="historySearch" placeholder="Search user / tool…" oninput="renderAdminHistory()"/>
+      </div>
+      <div class="panel-body">
+        <table>
+          <thead>
+            <tr><th>Date &amp; Time</th><th>Username</th><th>Email</th><th>Tool</th><th>Output File</th></tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allUsers = [], allRequests = [], allHistory = [], myId = null;
+
+(async function boot() {
+  try {
+    const me = await api('/api/auth/me');
+    if (!me.ok) return location.replace('/login.html');
+    if (me.user.role !== 'admin') return location.replace('/app');
+    myId = me.user.id;
+    document.getElementById('adminBadge').textContent = me.user.username + ' [ADMIN]';
+    loadAll();
+  } catch { location.replace('/login.html'); }
+})();
+
+async function loadAll() {
+  await Promise.all([loadUsers(), loadRequests(), loadHistory()]);
+  updateStats();
+}
+
+async function loadUsers() {
+  const data = await api('/api/admin/users');
+  allUsers = data.users || [];
+  renderUsers();
+}
+
+async function loadRequests() {
+  const data = await api('/api/admin/requests');
+  allRequests = data.requests || [];
+  renderRequests();
+  const pending = allRequests.filter(r => r.status === 'pending').length;
+  document.getElementById('pendingBadge').textContent = pending;
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent   = allUsers.length;
+  document.getElementById('statActive').textContent  = allUsers.filter(u => u.status==='active').length;
+  document.getElementById('statPending').textContent = allRequests.filter(r => r.status==='pending').length;
+  document.getElementById('statAdmins').textContent  = allUsers.filter(u => u.role==='admin').length;
+}
+
+function renderUsers() {
+  const q = (document.getElementById('userSearch').value || '').toLowerCase();
+  const filtered = allUsers.filter(u =>
+    u.username.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)
+  );
+  const tbody = document.getElementById('usersBody');
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="8">No users found</td></tr>`; return;
+  }
+  tbody.innerHTML = filtered.map(u => {
+    const expired = u.expires_at && new Date(u.expires_at) < new Date();
+    const expStyle = expired ? 'color:#ff6b6b;' : 'color:var(--text2);';
+    return `
+    <tr>
+      <td class="mono">${esc(u.username)}${u.id===myId?' <span style="color:var(--cyan2);font-size:.58rem;">(you)</span>':''}</td>
+      <td class="mono" style="color:var(--text2);">${esc(u.email)}</td>
+      <td><span class="badge ${u.role}">${u.role}</span></td>
+      <td><span class="badge ${u.status}">${u.status}</span>${expired?' <span style="font-family:\'JetBrains Mono\',monospace;font-size:.52rem;color:#ff6b6b;margin-left:4px;">EXPIRED</span>':''}</td>
+      <td class="mono" style="color:var(--text3);font-size:.66rem;">${fmtDate(u.created_at)}</td>
+      <td class="mono" style="color:var(--text3);font-size:.66rem;">${u.last_login ? fmtDate(u.last_login) : '—'}</td>
+      <td class="mono" style="font-size:.66rem;${expStyle}">${u.expires_at ? fmtDate(u.expires_at) : '—'}</td>
+      <td>
+        ${u.id !== myId ? `
+        <div class="action-wrap">
+          ${u.status==='active'
+            ? `<button class="btn-sm btn-disable" onclick="patchUser('${u.id}','status','disabled')">Disable</button>`
+            : `<button class="btn-sm btn-enable"  onclick="patchUser('${u.id}','status','active')">Enable</button>`}
+          ${u.role==='user'
+            ? `<button class="btn-sm btn-promote" onclick="patchUser('${u.id}','role','admin')">Make Admin</button>`
+            : `<button class="btn-sm btn-disable" onclick="patchUser('${u.id}','role','user')">Remove Admin</button>`}
+          <button class="btn-sm btn-delete" onclick="deleteUser('${u.id}','${esc(u.username)}')">Delete</button>
+        </div>` : '<span style="color:var(--text3);font-family:\'JetBrains Mono\',monospace;font-size:.58rem;">—</span>'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderRequests() {
+  const tbody = document.getElementById('requestsBody');
+  if (!allRequests.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No registration requests yet</td></tr>`; return;
+  }
+  tbody.innerHTML = allRequests.map(r => `
+    <tr>
+      <td class="mono">${esc(r.username)}</td>
+      <td class="mono" style="color:var(--text2);">${esc(r.email)}</td>
+      <td class="mono" style="color:var(--teal);font-size:.72rem;">${esc(r.gcash_ref||'—')}</td>
+      <td class="mono" style="color:var(--text2);font-size:.72rem;">₱${esc(r.gcash_amount||'—')}</td>
+      <td><span class="badge ${r.status}">${r.status}</span></td>
+      <td class="mono" style="color:var(--text3);font-size:.66rem;">${fmtDate(r.created_at)}</td>
+      <td>
+        ${r.status==='pending' ? `
+        <div class="action-wrap">
+          <button class="btn-sm btn-approve" onclick="approveReq('${r.id}')">✓ Approve</button>
+          <button class="btn-sm btn-reject"  onclick="rejectReq('${r.id}')">✗ Reject</button>
+        </div>` : '<span style="color:var(--text3);font-family:\'JetBrains Mono\',monospace;font-size:.58rem;">Processed</span>'}
+      </td>
+    </tr>`).join('');
+}
+
+async function createUser() {
+  const username = document.getElementById('newUsername').value.trim();
+  const email    = document.getElementById('newEmail').value.trim();
+  const password = document.getElementById('newPassword').value;
+  const role     = document.getElementById('newRole').value;
+  if (!username||!email||!password) return showFormMsg('All fields required.','error');
+  if (password.length < 8) return showFormMsg('Password min 8 characters.','error');
+  const data = await api('/api/admin/users','POST',{username,email,password,role});
+  if (data.ok) {
+    showFormMsg('✓ User created successfully.','success');
+    document.getElementById('newUsername').value='';
+    document.getElementById('newEmail').value='';
+    document.getElementById('newPassword').value='';
+    loadAll();
+  } else {
+    showFormMsg(data.error||'Failed to create user.','error');
+  }
+}
+
+async function patchUser(id, field, value) {
+  const data = await api(`/api/admin/users/${id}`,'PATCH',{[field]:value});
+  if (data.ok) { toast('✓ User updated','success'); loadAll(); }
+  else toast(data.error||'Failed','error');
+}
+
+async function deleteUser(id, username) {
+  if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+  const data = await api(`/api/admin/users/${id}`,'DELETE');
+  if (data.ok) { toast(`✓ User "${username}" deleted`,'success'); loadAll(); }
+  else toast(data.error||'Failed','error');
+}
+
+async function approveReq(id) {
+  const data = await api(`/api/admin/requests/${id}/approve`,'POST');
+  if (data.ok) { toast('✓ User approved & activated — 1 month access granted','success'); loadAll(); }
+  else toast(data.error||'Failed','error');
+}
+
+async function rejectReq(id) {
+  if (!confirm('Reject this registration request?')) return;
+  const data = await api(`/api/admin/requests/${id}/reject`,'POST');
+  if (data.ok) { toast('Request rejected','success'); loadAll(); }
+  else toast(data.error||'Failed','error');
+}
+
+async function logout() {
+  await api('/api/auth/logout','POST');
+  location.replace('/login.html');
+}
+
+async function loadHistory() {
+  const data = await api('/api/admin/history');
+  allHistory = data.history || [];
+  renderAdminHistory();
+}
+
+function renderAdminHistory() {
+  const q = (document.getElementById('historySearch')?.value || '').toLowerCase();
+  const filtered = allHistory.filter(h =>
+    (h.username||'').toLowerCase().includes(q) ||
+    (h.email||'').toLowerCase().includes(q) ||
+    (h.tool||'').toLowerCase().includes(q) ||
+    (h.label||'').toLowerCase().includes(q)
+  );
+  const tbody = document.getElementById('historyBody');
+  if (!tbody) return;
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="5">No activity recorded yet</td></tr>`; return;
+  }
+  const TOOL_ICONS = {
+    imggen:'🖼',adgen:'🎬',salita:'🎙',promo:'📸',bgremover:'✂️',
+    wmremover:'🪄',chformat:'🔄',rotate:'🔃',upscale:'🔍',qrcode:'⬡',
+    resize:'⇲',txtoverlay:'✏️',
+  };
+  tbody.innerHTML = filtered.map(h => `
+    <tr>
+      <td class="mono" style="color:var(--text3);font-size:.66rem;white-space:nowrap;">${fmtDate(h.created_at)}</td>
+      <td class="mono" style="color:var(--cyan2);">${esc(h.username)}</td>
+      <td class="mono" style="color:var(--text2);font-size:.68rem;">${esc(h.email)}</td>
+      <td><span style="font-family:'JetBrains Mono',monospace;font-size:.66rem;">${TOOL_ICONS[h.tool]||'📄'} ${esc(h.label)}</span></td>
+      <td class="mono" style="color:var(--text2);font-size:.66rem;">${esc(h.filename)}</td>
+    </tr>`).join('');
+}
+
+function switchTab(tab) {
+  document.getElementById('view-users').style.display    = tab==='users'    ? 'block':'none';
+  document.getElementById('view-requests').style.display = tab==='requests' ? 'block':'none';
+  document.getElementById('view-history').style.display  = tab==='history'  ? 'block':'none';
+  document.getElementById('tab-users').classList.toggle('active',    tab==='users');
+  document.getElementById('tab-requests').classList.toggle('active', tab==='requests');
+  document.getElementById('tab-history').classList.toggle('active',  tab==='history');
+  if (tab === 'history') loadHistory();
+}
+
+async function api(url, method='GET', body=null) {
+  const opts = { method, credentials:'include', headers:{'Content-Type':'application/json'} };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  return res.json();
+}
+
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtDate(dt) {
+  if (!dt) return '—';
+  return new Date(dt+'Z').toLocaleString('en-PH',{dateStyle:'short',timeStyle:'short'});
+}
+
+function showFormMsg(text, type) {
+  const el = document.getElementById('createMsg');
+  el.textContent = text; el.className = 'msg-text '+type; el.style.display = 'block';
+  setTimeout(() => el.style.display='none', 4000);
+}
+
+let toastTimer;
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast '+type+' show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
